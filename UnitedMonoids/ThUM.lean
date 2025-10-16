@@ -1,10 +1,9 @@
 import Mathlib.Data.Nat.Basic
-import Std.Data.List.Basic
+import Batteries.Data.List.Basic
 import UnitedMonoids.UniversalAlgebra
 import UnitedMonoids.UnitedMonoid
 import Mathlib.Tactic
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LibrarySearch
 import Mathlib.Data.List.Sublists
 
 

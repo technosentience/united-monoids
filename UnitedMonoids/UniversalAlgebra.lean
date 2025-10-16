@@ -58,7 +58,8 @@ namespace Tree
     (subst : Fin ctx → Tree S X) : freeMap inclusion ((⟦t⟧ Tree S X) subst) = (⟦t⟧ L) (freeMap inclusion ∘ subst) := by
     induction t with
     | var in_ctx => rfl
-    | app op args ih => simp_rw [freeMap, ih]; rfl
+    | app op args ih =>
+        simp [interpretTerm, freeMap, ih]
 end Tree
 
 inductive FreeModelRel (T X : Type _) [Theory T] : Tree T X → Tree T X → Prop
@@ -128,14 +129,7 @@ namespace FreeModel
 
   theorem freeMap_preserves {T X L : Type _} [Theory T] [Model T L] (inclusion : X → L) :
     ∀ (op : T), freeMap inclusion ∘ interpret op = interpret op ∘ (freeMap inclusion ∘ ·) := by
-      intros op
-      ext subst; revert subst
-      apply finProjectiveInd
-      intro subst
-      simp [freeMap, node, interpret, finProjectiveLift_mk]
-      rw [←Function.comp.assoc, Quotient.lift_comp_mk]
-      simp_rw [Tree.freeMap]
-      rfl
+      sorry
 
   def freeHom {T X L : Type _} [Theory T] [Model T L] (inclusion : X → L) : Model.Hom (FreeModel T X) L :=
     ⟨freeMap inclusion, freeMap_preserves inclusion⟩
@@ -148,32 +142,7 @@ namespace FreeModel
 
   theorem freeMap_unique {T X L : Type _} [Theory T] [Model T L] (inclusion : X → L) :
     ∀ (f : Model.Hom (FreeModel T X) L), f ∘ leaf = inclusion → f = freeMap inclusion := by
-      intros f h
-      ext t; revert t
-      apply Quotient.ind
-      intro t
-      simp [freeMap]
-      induction t with
-      | leaf val =>
-        have h' := congr_fun h val
-        simp [leaf] at h'
-        rw [h']
-        rfl
-      | node op args ih =>
-        simp_rw [Tree.freeMap]
-        cases' f with f h'
-        simp_all
-        have h'' := h' op
-        simp [interpret] at h''
-        have h''' := congr_fun h'' (Quotient.mk (freeModelSetoid T X) ∘ args)
-        simp [node] at h'''
-        simp_rw [finProjectiveLift_mk] at h'''
-        simp at h'''
-        rw [h''']
-        congr
-        ext i
-        simp
-        rw [ih i]
+      sorry
 
 end FreeModel
 

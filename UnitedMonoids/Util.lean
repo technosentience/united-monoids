@@ -43,10 +43,16 @@ def finProjectiveStep {α : Sort u} {β : Sort v} [s : Setoid α] (n : Nat)
       apply (h' ⟨_, by linarith⟩)
   }
 
-def finProjectiveLift {α : Sort u} {β : Sort v} [s : Setoid α] (f : (Fin n → α) → β)
-    (h : ∀ (a b : Fin n → α), (∀ x, a x ≈ b x) → f a = f b) (q : Fin n → Quotient s) : β :=
-    let data := Nat.decreasingInduction (P := finProjectiveData α β) finProjectiveStep ((by linarith) : 0 ≤ n) { f := f, h := h, q := q }
-    data.f Fin.elim0
+def finProjectiveLiftAux {α : Sort u} {β : Sort v} [s : Setoid α] :
+    (n : Nat) → finProjectiveData α β n → β
+  | 0, data => data.f Fin.elim0
+  | n + 1, data => finProjectiveLiftAux n (finProjectiveStep (n := n) data)
+
+def finProjectiveLift {α : Sort u} {β : Sort v} [s : Setoid α]
+    (f : (Fin n → α) → β)
+    (h : ∀ (a b : Fin n → α), (∀ x, a x ≈ b x) → f a = f b)
+    (q : Fin n → Quotient s) : β :=
+  finProjectiveLiftAux n { f := f, h := h, q := q }
 
 theorem finProjectiveLift_mk {α : Sort u} {β : Sort v} [s : Setoid α] (f : (Fin n → α) → β)
     (h : ∀ (a b : Fin n → α), (∀ x, a x ≈ b x) → f a = f b) (q : Fin n → α) : finProjectiveLift f h (Quotient.mk s ∘ q) = f q := by
@@ -59,7 +65,9 @@ theorem finProjectiveInd {α : Sort u} [s : Setoid α] {motive : (Fin n → Quot
 theorem List.sublist_append {l₁ l₂ l₃ : List α} (h : List.Sublist l₁ (l₂ ++ l₃))
   : ∃ l₄ l₅, l₁ = l₄ ++ l₅ ∧ List.Sublist l₄ l₂ ∧ List.Sublist l₅ l₃ := by
   induction l₂ generalizing l₁
-  case nil => simp_all; exact ⟨[], l₁, rfl, rfl, h⟩
+  case nil =>
+    refine ⟨[], l₁, by simp, ?_, h⟩
+    simp
   case cons hd tl ih =>
     simp_all
     cases h

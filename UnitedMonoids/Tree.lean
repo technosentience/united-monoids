@@ -2,6 +2,8 @@ import Mathlib.Data.Nat.Basic
 import UnitedMonoids.Util
 import Aesop
 
+open Std
+
 inductive ExprTree (R α : Type _) where
   | leaf (val : α) : ExprTree R α
   | node (op : R) (left right : ExprTree R α) : ExprTree R α
@@ -38,11 +40,13 @@ namespace ExprTree
     | lift_right (x : R) (l r r' : ExprTree R α) (s : AssocRel r r') : AssocRel (node x l r) (node x l r')
     | assoc (x : R) (l m r : ExprTree R α) : AssocRel (node x (node x l m) r) (node x l (node x m r))
 
-  theorem fold_assoc (f : α → β) (g : R → β → β → β) (h₁ : ∀ x, Associative (g x))
+  theorem fold_assoc (f : α → β) (g : R → β → β → β) (h₁ : ∀ x, Std.Associative (g x))
     : ∀ (x y : ExprTree R α), AssocRel x y → fold f g x = fold f g y
     | _, _, AssocRel.lift_left x l l' r s => by simp [fold]; rw [fold_assoc f g h₁ l l' s]
     | _, _, AssocRel.lift_right x l r r' s => by simp [fold]; rw [fold_assoc f g h₁ r r' s]
-    | _, _, AssocRel.assoc x l m r => by simp [fold]; rw [h₁ x]
+    | _, _, AssocRel.assoc x l m r => by
+        have hx := h₁ x
+        simp [fold, hx.assoc]
 
 end ExprTree
 
@@ -51,7 +55,7 @@ abbrev AssocTree (R α : Type _) := Quot (α := ExprTree R α) ExprTree.AssocRel
 namespace AssocTree
   def mk (x : ExprTree R α) : AssocTree R α := Quot.mk ExprTree.AssocRel x
 
-  def fold (f : α → β) (g : R → β → β → β) (h₁ : ∀ x, Associative (g x)) : AssocTree R α → β
+  def fold (f : α → β) (g : R → β → β → β) (h₁ : ∀ x, Std.Associative (g x)) : AssocTree R α → β
     := Quot.lift (ExprTree.fold f g) (ExprTree.fold_assoc f g h₁)
 
   instance [Inhabited α] : Inhabited (AssocTree R α) where

@@ -1,11 +1,9 @@
 import Mathlib.Data.Nat.Basic
-import Std.Data.List.Basic
+import Batteries.Data.List.Basic
 import UnitedMonoids.UniversalAlgebra
 import Mathlib.Tactic
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LibrarySearch
 import Mathlib.Data.List.Sublists
-import Mathlib.Algebra.GroupPower.Ring
 
 class UnitedMonoid (α : Type u) extends Monoid α, AddCommMonoid α, Distrib α where
   united : (0 : α) = (1 : α)
